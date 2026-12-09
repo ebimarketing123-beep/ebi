@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0d13; --card:#11151d; --card-hi:#151a24; --border:#1d2430; --border-hi:#2c3546;
+    --text:#e8ecf3; --muted:#8a94a6; --faint:#5b6577; --accent:#5ea1ff; --green:#3fd68f;
+    --orange:#f0a33f; --pink:#ff6b9d; --red:#ff5c5c; --fire1:#ff8a3d; --fire2:#ff4d6d;
+    --font:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    --disp:'Space Grotesk','Inter','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+  ::selection { background:rgba(94,161,255,.3); }
+  ::-webkit-scrollbar { width:10px; } ::-webkit-scrollbar-thumb { background:#232c3b; border-radius:8px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .ic { width:14px; height:14px; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none; }
+
+  header { position:sticky; top:0; z-index:50; background:rgba(10,13,19,.86);
+    backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:13px 20px; }
+  .hrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; max-width:1200px; margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:10px; margin-right:auto; }
+  .mark { width:31px; height:31px; border-radius:9px; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--fire1),var(--fire2)); box-shadow:0 4px 16px rgba(255,92,80,.35); }
+  .mark .ic { width:17px; height:17px; color:#fff; }
+  h1 { font-family:var(--disp); font-size:16.5px; font-weight:700; line-height:1.15; }
+  h1 small { display:block; color:var(--faint); font-family:var(--font); font-weight:400; font-size:10.5px; }
+  .me { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer;
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px;
+    transition:border-color .18s; }
+  .me:hover { border-color:var(--border-hi); }
+  .me b { color:var(--text); }
+
+  nav { display:flex; gap:7px; max-width:1200px; margin:12px auto 0; flex-wrap:wrap; }
+  .ntab { display:inline-flex; align-items:center; gap:7px; background:var(--card);
+    border:1px solid var(--border); border-radius:999px; padding:7px 16px; font-size:13.5px;
+    color:var(--muted); cursor:pointer; user-select:none; transition:all .18s; }
+  .ntab:hover { border-color:var(--border-hi); color:var(--text); }
+  .ntab.on { color:var(--text); background:linear-gradient(135deg,rgba(255,138,61,.15),rgba(255,77,109,.15));
+    border-color:rgba(255,120,90,.45); }
+
+  main { max-width:1200px; margin:22px auto; padding:0 20px; }
+  .page { display:none; } .page.on { display:block; }
+
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .stat { flex:1; min-width:130px; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:14px 16px; }
+  .stat .v { font-family:var(--disp); font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--faint); font-size:12px; margin-top:2px; }
+  .stat.sh .v { color:var(--orange); } .stat.dn .v { color:var(--green); } .stat.pd .v { color:var(--accent); }
+
+  section { background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:16px 18px; margin-bottom:16px; }
+  section h2 { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  section h2 .ic { color:var(--orange); }
+  section h2 small { color:var(--faint); font-weight:400; font-size:11.5px; margin-left:auto; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border);
+    font-size:13px; flex-wrap:wrap; }
+  .row .hookline { flex:1; min-width:200px; color:var(--text); overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; }
+  .row .hookline small { color:var(--faint); display:block; font-size:11px; margin-top:1px; }
+  .row .who2 { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; white-space:nowrap; }
+  .xb { font-family:var(--disp); font-weight:600; font-size:11px; color:var(--orange);
+    border:1px solid rgba(240,163,63,.4); background:rgba(240,163,63,.07); border-radius:99px;
+    padding:2px 8px; white-space:nowrap; }
+  .pill { display:inline-flex; align-items:center; gap:4px; background:#0c0f16; color:var(--muted);
+    border:1px solid var(--border); border-radius:9px; padding:5.5px 10px; font-size:11.5px;
+    cursor:pointer; text-decoration:none; font-family:var(--font); transition:all .18s; white-space:nowrap; }
+  .pill .ic { width:11px; height:11px; }
+  .pill:hover { color:var(--accent); border-color:rgba(94,161,255,.5); }
+  .pill.ok:hover { color:var(--green); border-color:rgba(63,214,143,.5); }
+  .pill.bad:hover { color:var(--red); border-color:rgba(255,92,92,.5); }
+  .none { color:var(--faint); font-size:13px; padding:14px 0 6px; }
+
+  .act { display:flex; gap:9px; padding:7px 0; border-top:1px solid var(--border);
+    font-size:12.5px; color:var(--muted); }
+  .act time { color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .act b { color:var(--text); font-weight:600; }
+  .act .to { color:var(--orange); }
+
+  #radarWrap { height:calc(100vh - 150px); min-height:500px; border:1px solid var(--border);
+    border-radius:16px; overflow:hidden; }
+  #radarWrap iframe { width:100%; height:100%; border:0; }
+
+  .sop { max-width:820px; }
+  .sop h3 { font-size:15px; margin:22px 0 10px; display:flex; gap:8px; align-items:center; }
+  .sop h3 .ic { color:var(--orange); }
+  .sop ol { margin:0 0 8px 22px; color:var(--muted); font-size:13.5px; line-height:1.9; }
+  .sop ol b { color:var(--text); }
+  .sop p { color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:6px; }
+  .sop table { border-collapse:collapse; font-size:13px; margin:8px 0; }
+  .sop td, .sop th { border:1px solid var(--border); padding:7px 14px; color:var(--muted); }
+  .sop th { color:var(--text); background:var(--card-hi); }
+
+  #mission { border:1px solid rgba(255,120,90,.35); border-radius:16px; padding:15px 18px;
+    margin-bottom:14px; background:linear-gradient(135deg,rgba(255,138,61,.10),rgba(255,77,109,.10)); }
+  #mission .mt { font-weight:600; font-size:14px; display:flex; gap:8px; align-items:center; }
+  #mission .mt .ic { color:var(--orange); }
+  #mission .md { color:var(--muted); font-size:12.5px; margin-top:5px; line-height:1.6; }
+  #mission .md b { color:var(--text); font-family:var(--disp); }
+  #overlay { position:fixed; inset:0; background:rgba(6,8,12,.88); backdrop-filter:blur(6px);
+    z-index:200; display:none; place-items:center; }
+  #overlay.show { display:grid; }
+  .obox { background:var(--card); border:1px solid var(--border-hi); border-radius:18px;
+    padding:28px 30px; width:min(92vw,380px); }
+  .obox h2 { font-family:var(--disp); font-size:18px; margin-bottom:6px; }
+  .obox p { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  .obox input, .obox select { width:100%; background:#0c0f16; color:var(--text);
+    border:1px solid var(--border); border-radius:10px; padding:10px 13px; font-size:14px;
+    font-family:var(--font); margin-bottom:11px; }
+  .obox input:focus, .obox select:focus { border-color:var(--accent); outline:none; }
+  .obox button { width:100%; background:linear-gradient(135deg,var(--fire1),var(--fire2));
+    color:#fff; border:0; border-radius:10px; padding:11px; font-size:14px; font-weight:600;
+    font-family:var(--font); cursor:pointer; }
+  .obox button:active { transform:scale(.98); }
+
+  #toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(8px);
+    background:var(--card-hi); border:1px solid var(--border-hi); border-radius:11px;
+    padding:11px 20px; font-size:13px; display:none; z-index:300; opacity:0;
+    box-shadow:0 12px 32px rgba(0,0,0,.5); transition:opacity .2s, transform .2s; }
+  #toast.show { display:block; opacity:1; transform:translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce) { * { animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4Z"/><rect x="2" y="4" width="20" height="16" rx="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
+      <h1>工作台<small id="updated"></small></h1>
+    </div>
+    <div class="me" id="meBtn" title="点击修改身份">
+      <svg class="ic"><use href="#i-user"/></svg><span id="meLabel">未登记</span>
+    </div>
+  </div>
+  <nav>
+    <div class="ntab on" data-p="work"><svg class="ic"><use href="#i-clock"/></svg>今日工作</div>
+    <div class="ntab" data-p="radar"><svg class="ic"><use href="#i-radar"/></svg>爆款雷达</div>
+    <div class="ntab" data-p="sop"><svg class="ic"><use href="#i-book"/></svg>SOP</div>
+  </nav>
+</header>
+<main>
+  <div class="page on" id="p-work">
+    <div id="mission"></div>
+    <div class="stats">
+      <div class="stat pd"><div class="v" id="stPending">–</div><div class="l">未处理(待挑选)</div></div>
+      <div class="stat sh"><div class="v" id="stShoot">–</div><div class="l">拍摄中</div></div>
+      <div class="stat dn"><div class="v" id="stDone">–</div><div class="l">已处理</div></div>
+    </div>
+    <section id="secShoot">
+      <h2><svg class="ic"><use href="#i-video"/></svg>拍摄中队列<small>做完一条,点「完成」</small></h2>
+      <div id="shootList"></div>
+    </section>
+    <section id="secPick">
+      <h2><svg class="ic"><use href="#i-flame"/></svg>本周待挑选爆款 Top 8<small>看中就点「选中拍摄」,细看去爆款雷达</small></h2>
+      <div id="pickList"></div>
+    </section>
+  </div>
+  <div class="page" id="p-radar"><div id="radarWrap"></div></div>
+  <div class="page sop" id="p-sop">
+    <section>
+      <h3><svg class="ic"><use href="#i-flame"/></svg>SOP-01 · Marketer 每周选题流程(周一,约30分钟)</h3>
+      <ol>
+        <li>打开<b>爆款雷达</b>,点快筛「<b>真爆款 ×2+</b>」+「<b>近7天</b>」</li>
+        <li>看「爆款热词」确认本周主题方向(热词越多的主题越优先)</li>
+        <li>挑 <b>3–5 条</b>适合改编的。标准:话题跟我们相关 / Hook 可复制 / 我们拍得出来</li>
+        <li>每条点「<b>Brief</b>」复制 → 发到拍摄群</li>
+        <li>把选中的卡片<b>拖到「拍摄中」</b></li>
+        <li>明显不适合的拖「跳过」,保持未处理越少越好</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-video"/></svg>SOP-02 · Content Creator 拍摄改编流程(每条 ≤1天)</h3>
+      <ol>
+        <li>打开工作台「<b>今日工作</b>」,看拍摄中队列,从最旧的开始</li>
+        <li>打开原帖看 <b>3 遍</b>:第1遍看整体 / 第2遍拆 Hook(前3秒为什么让人停下) / 第3遍记结构(几个镜头、什么节奏)</li>
+        <li><b>改编不照抄</b>:换成我们的案例、口吻、行业。保留结构,替换内容</li>
+        <li>拍摄 → 剪辑。<b>前3秒必须有钩子</b>,字幕开头即出</li>
+        <li>发布后回到工作台,该条点「<b>完成</b>」</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-book"/></svg>SOP-03 · 状态定义(团队统一语言)</h3>
+      <table>
+        <tr><th>状态</th><th>意思</th><th>谁负责改</th></tr>
+        <tr><td>未处理</td><td>还没人筛选过</td><td>Marketer 每周清理</td></tr>
+        <tr><td>拍摄中</td><td>已选中,正在改编/拍摄/剪辑</td><td>Marketer 选中时拖入</td></tr>
+        <tr><td>已处理</td><td>已发布或已完成改编</td><td>Creator 完成时点</td></tr>
+        <tr><td>跳过</td><td>不适合我们,不再考虑</td><td>任何人</td></tr>
+      </table>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-radar"/></svg>SOP-04 · 看到「引流」标签的帖子怎么学</h3>
+      <p>带「引流」标的帖子,重点<b>不是内容,是漏斗</b>。记录三件事:</p>
+      <ol>
+        <li>留言<b>关键词</b>是什么?(例:留言「Start」)</li>
+        <li>送的<b>诱饵</b>是什么?(模板 / 课程 / 清单)</li>
+        <li>之后导去<b>哪里</b>?(DM 自动回复 → 链接 → 报名页)</li>
+      </ol>
+      <p>好的打法直接抄结构,用我们的 GHL / ManyChat 实现。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-05 · 竞对名单管理(发现好账号就加进来)</h3>
+      <ol>
+        <li>打开 Supabase「<b>competitors</b>」表,加一行</li>
+        <li><b>Username</b>:贴账号名或 IG <b>主页</b>链接都行(带 ?igsh= 参数没关系;不要贴帖子链接)</li>
+        <li><b>Tracker</b>:选 IG Competitors 或 AI Competitors</li>
+        <li><b>Active</b>:打勾✅ — <b>没勾不会抓</b></li>
+        <li>每周一自动生效;停止追踪 = 取消勾,不用删行</li>
+      </ol>
+      <p>加账号的标准:跟我们领域相关 / 内容有爆款相 / 值得学。发现雷达里某账号长期没爆款,把它 Active 取消,腾出额度换新的。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-06 · 第一次设置 & 常见问题</h3>
+      <ol>
+        <li><b>登记身份:</b>第一次打开工作台会弹「你是谁」→ 输名字、选角色。这决定你看到的任务卡和排版</li>
+        <li><b>直接改状态:</b>雷达里把卡片拖到上方分类,或用卡片下拉选。看到绿色 ✓ 就成了。<b>不需要输任何密钥</b> —— 这套系统天生只允许改状态,改不了别的数据,所以安全无需登录</li>
+      </ol>
+      <p><b>常见问题:</b></p>
+      <table>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+        <tr><td>改了状态没反应 / 报错</td><td>网络断了,或页面是旧版</td><td>刷新页面(Ctrl+Shift+R)再试</td></tr>
+        <tr><td>队友改的状态我看不到</td><td>页面最多 10 分钟同步一次</td><td>刷新页面即可;自己的改动是即时的</td></tr>
+        <tr><td>网页打不开 / 数据是空的</td><td>每周自动更新那天可能还在跑</td><td>等 1 小时后再开;还不行找老板看 GitHub Actions</td></tr>
+      </table>
+      <p>状态存在云端(Supabase),换电脑、关机都不会丢,全团队实时共享。</p>
+    </section>
+  </div>
+</main>
+<div id="overlay"><div class="obox">
+  <h2>👋 你是谁?</h2>
+  <p>登记一次,方便团队知道是谁在操作。</p>
+  <input id="oName" placeholder="你的名字" maxlength="20">
+  <select id="oRole">
+    <option value="Marketer">Marketer(选题/投放)</option>
+    <option value="Content Creator">Content Creator(拍摄/剪辑)</option>
+    <option value="Boss">Boss</option>
+  </select>
+  <button id="oSave">进入工作台</button>
+</div></div>
+<div id="toast"></div>
+<script id="data" type="application/json">[{"id": "DfT3_GXTML1", "tracker": " 竞对", "competitor": "xilnexholdings", "caption": "A New Chapter. New Vision. We’re proud to officially unveil the new Xilnex Headquarters!\n*Wow 2026 really is bringing in a lot of wins for us 🔥😆", "transcript": "Sindh Sindh", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 3, "comments": 0, "er": 9.09, "followers": 33, "date": "2026-11-04", "url": "https://www.instagram.com/p/DfT3_GXTML1/", "video": true, "ratio": 0, "score": 9.09, "status": "未处理", "x": 3.0}, {"id": "Deftx6CE_aL", "tracker": " 竞对", "competitor": "xilnexholdings", "caption": "One menu change. One promo update. Applied across every branch, instantly.\n\nThat's what a restaurant or café chain actually needs from a POS system, not just a till that takes payments. Xilnex handles table management, kitchen routing and menu sync across every outlet from one dashboard, and keeps service moving even when the internet drops.\n\nSee more on our website.", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Carousel", "likes": 1, "comments": 0, "er": 3.03, "followers": 33, "date": "2026-10-15", "url": "https://www.instagram.com/p/Deftx6CE_aL/", "video": false, "ratio": 0, "score": 3.03, "status": "未处理", "x": 1.0}, {"id": "DfT4P5OT1GW", "tracker": " 竞对", "competitor": "xilnexholdings", "caption": "New Office, re-energised excitement.\nNew Chapter, revitalised gung-ho.\nNew Vision, renewed ambition.", "transcript": "Music", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 1, "comments": 0, "er": 3.03, "followers": 33, "date": "2026-11-04", "url": "https://www.instagram.com/p/DfT4P5OT1GW/", "video": true, "ratio": 0, "score": 3.03, "status": "未处理", "x": 1.0}, {"id": "Dey7vr7msLh", "tracker": " 竞对", "competitor": "aoikumo.cloud", "caption": "We’re pleased to have Dr. Goh Ming Chun from Beleco Clinic share his experience with Aoikumo™! 🎉\n\nHe shared how Aoikumo™ has helped Beleco Clinic manage its daily operations more efficiently, bringing greater organisation and connectivity to its clinic workflows. Alongside these improvements, they can access and trace patient data more easily across different locations with Aoikumo™ compared to manual processes. This makes it easier for the team to stay connected and organised at all their outlets.\n\nWatch the full testimonial to hear directly from Dr. Goh Ming Chun and discover how Aoikumo™ supports Beleco Clinic in its clinic business journey! 📹\n\n📲https://wa.me/60176847223\n📤m.me/aoikumocloud\n🌍aoikumo.com/contact-us/\n📧info@aoikumo.com\n\n🌐Proudly powered by Kumo™\n\n#Digitalise #Paperless #Cloudbased #Easy #Secure #AestheticClinic #BeautySalon #Spa #BestPosSystem #BeautyBusiness #AoikumoPosSoftware #AoikumoCares #Beauty #Aesthetics #Aesthetic #POSsystem #DigitalSolution #OneStopSolution #A", "transcript": "Hi everyone, my name is Dr. Goh. I am the founder of Bileco Clinic. Currently we have three branches across Kuala Lumpur and Selangor. So mainly we are in Puchong, Petaling Jaya and also Sweepetaling. So before I'm using iKUMO, I only run just one branch at that time. So everything, the documentation, patient record is all in manual. So when I have more and more patient and when I expand to second and third branch, so I think patient record across the branch is very important. So this is when iKUMO become very useful. It helps me manage my patient record properly. So I can trace my patient data across all the three branches whenever no matter where I am at and then patient treatments can be recorded much easier compared to manual recording. So in iKUMO, they also have this unlimited data storage where you can store all the patient treatment consent, procedure consent or in patient profile. So you don't have to worry that you will lose the consent form or any data for your patient. Yes definitely I will recommend iKUMO to other doctors especially if you are looking for a system then can manage your patient your data properly. In iKUMO, you have the AI system, you have a system where you can upload photo, you can trace their spending, you can trace their records. I think it's a one platform that is very covered everything that you need in your daily practices.", "brk": "", "tags": "Digitalise, Paperless, Cloudbased, Easy, Secure, AestheticClinic, BeautySalon, Spa, BestPosSystem, BeautyBusiness, AoikumoPosSoftware, AoikumoCares, Beauty, Aesthetics, Aesthetic, POSsystem, DigitalSolution, OneStopSolution, Aoikumo, einvoicing, einvoice, AestheticClinicManagementSystem, AppointmentAutomation, HealthcareAI, BelecoClinic", "bait": false, "type": "Video", "likes": 3, "comments": 0, "er": 1.0, "followers": 299, "date": "2026-10-22", "url": "https://www.instagram.com/p/Dey7vr7msLh/", "video": true, "ratio": 0, "score": 1.0, "status": "未处理", "x": 0}, {"id": "DgFRZ72BEZU", "tracker": " 竞对", "competitor": "tunai.salon.app", "caption": "✈️ Flying through KLIA? Time to relax & recharge! 🌿💆🏻‍♀️\n\nDiscover Qi Forest Spa at KLIA Sepang, your perfect wellness escape before or after your flight! ✨\n\nThis time, TunaiPro team dropped by to discover their wellness journey! 🎥💚\n\nAnd did you know? 👀 They also have another outlet on the beautiful Perhentian Island! 🏝️\n\nBoth outlets have trusted TunaiPro since DAY ONE! 💜\nFrom appointments and customer packages to staff commissions and sales reports, TunaiPro keeps their business running smoothly — all in ONE APP! 📱\n\nThank you, Qi Forest Spa, for growing with us! 🫶🏻\n\n💌 Running a Spa or Wellness Centre? DM TunaiPro for a FREE DEMO!\n\n#TunaiPro #QiForestSpa #KLIA #SpaManagement #merchantstories", "transcript": "Hey, guys, kalau anda di sekitar area KLI dan mencari tempat untuk menjelaskan, mari kita pergi ke kawasan kawasan Hai, terima kasih kerana menjelaskan kami hari ini. Boleh anda beritahu diri tentang diri anda? Hai, nama saya Maria, saya Spar Minidia di sini. Terima kasih kerana datang ke kawasan kawasan kawasan Spar Baiklah, boleh anda bawa saya ke kawasan kawasan kawasan? Ya, pasti Jadi ini kawasan kawasan kawasan, ini kawasan kawasan kita Kita buat analisis kawasan kawasan, kami ada kawasan kawasan Wow, sangat bagus, sangat cantik Kalau anda mahu ambil kawasan, ini kawasan kawasan Saya akan tunjukkan anda. Ini masak kawasan kawasan kita Ini kawasan kawasan kawasan kita untuk seorang, kami ada masaj kawasan kawasan Dan juga kawasan kawasan, kami juga buat kawasan kawasan Kita sangat baik dalam tiju di sini, kita ada kerja di sini Jika anda ada perangkatan di kawasan, saya suruh anda ambil tiju Kerana kami sangat baik dalamnya Kita sudah di pakaian ini sudah tiga tahun Kita ada dua perangkatan, satu di Perantian Island Jadi ini pertama perangkatan di Sepang Kemudian kita ada kedua perangkatan di Malaysia Siapa yang terkenal untuk kawasan kawasan? Maksudnya kawasan, adalah energi Kau datang ke kawasan, anda akan dapatkan energi yang baik Ini ada kawasan kawasan, masak kawasan, sangat bagus Kawasan kawasan kawasan ini untuk membantu anda Untuk memasukkan kawasan kawasan Jadi anda beli dua kawasan kawasan kawasan Sekarang kita ada permainan Jika anda beli alam kawasan, 500 dolar Anda dapatkan kawasan kawasan kawasan Masak kawasan kawasan 30 minit Jadi saya dengar anda ada dua perangkatan Ya, bagaimana anda mengejakan perniagaan? Itu yang kita ada untuk nipro Setiap perangkatan, setiap keadaan atau apa-apa saja Semuanya adalah untuk nipro Jadi ia adalah efeksi Awak rasa ia mudah untuk digunakan? Ya, ia sangat mudah untuk digunakan Ia adalah seorang kawasan Nipro adalah sangat baik Ia adalah efeksi dan kebenaran untuk perniagaan Jadi ia sangat baik Jika anda ada perjalanan anda boleh duduk di hotel Ibiz Sebelum atau setelah lepas lepas lepas anda boleh datang ke kawasan kami untuk memasak kawasan yang ditemui kepada kawasan Baiklah, jumpa lagi Terima kasih Selamat tinggal", "brk": "", "tags": "TunaiPro, QiForestSpa, KLIA, SpaManagement, merchantstories", "bait": false, "type": "Video", "likes": 7, "comments": 0, "er": 0.44, "followers": 1583, "date": "2026-11-23", "url": "https://www.instagram.com/p/DgFRZ72BEZU/", "video": true, "ratio": 0, "score": 0.44, "status": "未处理", "x": 1.4}, {"id": "DetO1o_mGDy", "tracker": " 竞对", "competitor": "tunai.salon.app", "caption": "Your WhatsApp is losing you bookings… and you don't even notice 😳📱\n\n🌙 11pm \"still got slot?\" → seen at 10am\n💬 Bookings buried under \"price ah?\"\n👻 \"Ok confirm\"… then no-show\n🏃‍♀️ They messaged 3 salons. Fastest reply wins.\n\nTunaiPro AI WhatsApp replies 24/7, books the slot AND collects the deposit ✨\n\n📌 Save this & comment \"AI\" for a free demo!\n\nBe honest… which one happens at YOUR salon? 1, 2, 3 or 4? 👇\n\n#SalonOwnerMalaysia #SalonManagement #SalonBookingSystem #WhatsAppAutomation #BeautyBusinessMalaysia", "transcript": "", "brk": "", "tags": "SalonOwnerMalaysia, SalonManagement, SalonBookingSystem, WhatsAppAutomation, BeautyBusinessMalaysia", "bait": true, "type": "Carousel", "likes": 2, "comments": 1, "er": 0.19, "followers": 1583, "date": "2026-10-20", "url": "https://www.instagram.com/p/DetO1o_mGDy/", "video": false, "ratio": 0, "score": 0.32, "status": "未处理", "x": 1.0}, {"id": "DfBRyo2BX_m", "tracker": " 竞对", "competitor": "tunai.salon.app", "caption": "🎬 《Salon 老板的生存之战》正式上映！\n\nE-Invoice 时代来临，身边的 Salon 老板都纷纷升级 POS System，只有他还在犹豫不决… 😰\n\n市面上的 POS System 个个都说自己最好，到底该相信谁？🤔💥 选错系统，浪费的不只是钱，还有时间和生意效率！\n\n面对众多选择，他最终竟然选择了 TunaiPro？！👀\n\n究竟是什么让他下定决心？\n🎥 故事的结局，就让影片告诉你！\n\n💚 对的 POS，才能让你走得更远。\n\n#TunaiPro #SalonPOS #SalonManagement #EInvoiceMalaysia Salon老板 #fyp", "transcript": "从前吉隆坡以为发行屋老板听到一个消息没有电子发票罚款一夜之间整条街的发行屋都装了系统除了它的,可是几时套系统哥哥都说自己最好哪一套才真的就得了它的电后来他发现了五个功能每一个都打开一扇门What's up AI?凌晨两点顾客问有没有为他在睡觉加替他回复预约推荐,护理还会跟进一个预约都不漏智能配套管理这个经济不卖配套很难撑下去服务还没做前已经进账每次来自动扣水快用完一清二楚顾客荡安染发配方上次来的日子常买神墨这是一座金矿水该不色该推荐什么水很久没回来用经济算高级出级服务产品配套一件算好约定不用再熬夜对账发行师管理谁上班谁满当谁的回头课最多大吉隆坡64%的好评都写着发行师的名字谁是明星一目了然五个功能武扇门导板终于明白DOS只能让你合柜对的BOS才能让你活下去想看这五个功能怎么用留言色老免费示范", "brk": "", "tags": "TunaiPro, SalonPOS, SalonManagement, EInvoiceMalaysia, fyp", "bait": false, "type": "Video", "likes": 4, "comments": 0, "er": 0.25, "followers": 1583, "date": "2026-10-28", "url": "https://www.instagram.com/p/DfBRyo2BX_m/", "video": true, "ratio": 0, "score": 0.25, "status": "未处理", "x": 0.8}, {"id": "DgNDgs_I_Rk", "tracker": " 竞对", "competitor": "aoikumo.cloud", "caption": "Understanding your clients goes beyond knowing how often they visit your clinic. It also means recognising patterns in their purchasing habits, understanding how their preferences change, and identifying what they may need next.\n\nFor aesthetic clinics and beauty businesses, customer records hold valuable information about service preferences and client engagement. When analysed effectively, this information can provide a clearer understanding of customer behaviour and support more informed business decisions.\n\n🔎 Understand Client Purchase and Visit Patterns\n\nAoikumo™ Customer Radar uses AI-powered insights to analyse client purchase history and visit frequency. By examining these patterns, your team can better understand which services clients purchase, how often they return, and how their engagement with your business develops over time.\n\n📊 Recognise Changes in Customer Behaviour\n\nClient activity is not always consistent. Some clients may visit less frequently, while others may change", "transcript": "", "brk": "", "tags": "Digitalise, Paperless, Cloudbased, Easy, Secure, AestheticClinic, BeautySalon, Spa, BestPosSystem, BeautyBusiness, AoikumoPosSoftware, AoikumoCares, Beauty, Aesthetics, Aesthetic, POSsystem, DigitalSolution, OneStopSolution, Aoikumo, einvoicing, einvoice, AestheticClinicManagementSystem, AppointmentAutomation, HealthcareAI", "bait": false, "type": "Image", "likes": 0, "comments": 0, "er": 0.0, "followers": 299, "date": "2026-11-26", "url": "https://www.instagram.com/p/DgNDgs_I_Rk/", "video": false, "ratio": 0, "score": 0.0, "status": "未处理", "x": 0}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const SUPA = 'https://rcockqrjrcsjoblcjndx.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjb2NrcXJqcmNzam9ibGNqbmR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NzUzMjQsImV4cCI6MjExMjM1MTMyNH0.PGe3NxKqTxCRtNfH9uG25X_TviR5QVwnx1tKvRNUZsY';
+document.getElementById('updated').textContent = '数据更新于 2026-12-09 11:48 (GMT+8)';
+
+const $ = id => document.getElementById(id);
+const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+const getKey = () => ANON;  // anon key is baked in — safe, can only change status
+const firstLine = c => ((c || '').split('\n').map(l => l.trim()).filter(Boolean)[0] || '(无文案)');
+const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+
+function toast(msg, ok) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---- mission card ----
+function renderMission() {
+  const role = localStorage.getItem('tm_role') || '';
+  const name = localStorage.getItem('tm_name') || '';
+  const pend = DATA.filter(d => d.status === '未处理').length;
+  const hot = DATA.filter(d => d.status === '未处理' && (d.x || 0) >= 2).length;
+  const queue = DATA.filter(d => d.status === '拍摄中').length;
+  const done = DATA.filter(d => d.status === '已处理').length;
+  const m = $('mission');
+  if (role === 'Marketer') {
+    m.innerHTML = '<div class="mt">' + I('flame') + esc(name) + ',任务:从待挑选里选出值得拍的</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条(其中真爆款 ×2+ 有 <b>' + hot + '</b> 条)'
+      + ' · 从下面清单直接选,或去雷达细看</div>';
+  } else if (role === 'Content Creator') {
+    m.innerHTML = '<div class="mt">' + I('video') + esc(name) + ',任务:清空拍摄中队列</div>'
+      + '<div class="md">队列还有 <b>' + queue + '</b> 条待做 · 已完成共 <b>' + done + '</b> 条</div>';
+  } else {
+    m.innerHTML = '<div class="mt">' + I('flame') + '团队概览</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条 · 拍摄中 <b>' + queue + '</b> 条 · 已完成 <b>' + done + '</b> 条</div>';
+  }
+}
+
+function orderSections() {
+  // Marketer sees picks first; Creator sees shooting queue first
+  if ((localStorage.getItem('tm_role') || '') === 'Marketer') {
+    $('secShoot').parentNode.insertBefore($('secPick'), $('secShoot'));
+  } else {
+    $('secPick').parentNode.insertBefore($('secShoot'), $('secPick'));
+  }
+}
+
+// ---- identity ----
+function meLabel() {
+  const n = localStorage.getItem('tm_name'), r = localStorage.getItem('tm_role');
+  $('meLabel').innerHTML = n ? '<b>' + esc(n) + '</b>&nbsp;· ' + esc(r || '') : '未登记';
+}
+function showOverlay() {
+  $('oName').value = localStorage.getItem('tm_name') || '';
+  $('oRole').value = localStorage.getItem('tm_role') || 'Marketer';
+  $('overlay').classList.add('show');
+}
+$('oSave').onclick = () => {
+  const n = $('oName').value.trim();
+  if (!n) { $('oName').focus(); return; }
+  localStorage.setItem('tm_name', n);
+  localStorage.setItem('tm_role', $('oRole').value);
+  $('overlay').classList.remove('show');
+  meLabel(); orderSections(); renderMission();
+  refreshStatuses();
+};
+$('meBtn').onclick = showOverlay;
+meLabel();
+if (!localStorage.getItem('tm_name')) showOverlay();
+
+// ---- tabs ----
+document.querySelectorAll('.ntab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.ntab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
+  if (t.dataset.p === 'radar' && !$('radarWrap').querySelector('iframe')) {
+    const f = document.createElement('iframe'); f.src = 'index.html'; $('radarWrap').appendChild(f);
+  }
+});
+
+// ---- status write ----
+async function setStatus(d, val) {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?post_id=eq.' + encodeURIComponent(d.id), {
+      method: 'PATCH',
+      headers: { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ status: val })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d.status = val;
+    cacheStatus(d.id, val);
+    toast('✓ @' + d.competitor + ' → ' + val, true);
+  } catch (e) {
+    toast('失败: ' + e.message, false);
+  }
+  renderWork();
+}
+
+// ---- 今日工作 ----
+function pillBtn(cls, icon, label) {
+  return '<button class="pill ' + cls + '">' + I(icon) + label + '</button>';
+}
+
+function renderWork() {
+  const pend = DATA.filter(d => d.status === '未处理');
+  const shoot = DATA.filter(d => d.status === '拍摄中');
+  const done = DATA.filter(d => d.status === '已处理');
+  $('stPending').textContent = pend.length;
+  $('stShoot').textContent = shoot.length;
+  $('stDone').textContent = done.length;
+
+  // shooting queue
+  const sl = $('shootList'); sl.innerHTML = '';
+  if (!shoot.length) sl.innerHTML = '<div class="none">队列是空的 — Marketer 去爆款雷达挑几条拖进「拍摄中」</div>';
+  shoot.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + ((d.x || 0) >= 2 ? '<span class="xb">×' + d.x + '</span>' : '')
+      + '<span class="hookline">' + esc(firstLine(d.caption)) + '</span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'check', '完成') + pillBtn('bad', 'x', '退回');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '已处理');
+    btns[1].onclick = () => setStatus(d, '未处理');
+    sl.appendChild(r);
+  });
+
+  // picks
+  const picks = pend.filter(d => (d.x || 0) >= 2).sort((a, b) => (b.x || 0) - (a.x || 0)).slice(0, 8);
+  const pl = $('pickList'); pl.innerHTML = '';
+  if (!picks.length) pl.innerHTML = '<div class="none">暂时没有 ×2 以上的未处理爆款 — 等周一自动抓新数据</div>';
+  picks.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<span class="xb">×' + d.x + '</span>'
+      + '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + '<span class="hookline">' + esc(firstLine(d.caption))
+      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + '</small></span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'video', '选中拍摄') + pillBtn('bad', 'x', '跳过');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '拍摄中');
+    btns[1].onclick = () => setStatus(d, '跳过');
+    pl.appendChild(r);
+  });
+  renderMission();
+}
+
+function applyStatusCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
+  } catch (e) {}
+}
+
+function cacheStatus(rid, val) {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    c[rid] = val; localStorage.setItem('st_cache', JSON.stringify(c));
+  } catch (e) {}
+}
+
+// ---- live statuses from Supabase ----
+async function refreshStatuses() {
+  applyStatusCache(); renderWork();  // last-known statuses first
+  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
+  localStorage.setItem('st_ts', String(Date.now()));
+  const fresh = {};
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON } });
+    if (!r.ok) return;
+    (await r.json()).forEach(row => {
+      const d = byRec[row.post_id];
+      if (d) d.status = row.status || '未处理';
+      if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
+    });
+    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    renderWork();
+  } catch (e) {}
+}
+
+orderSections();
+renderMission();
+renderWork();
+refreshStatuses();
+</script>
+</body>
+</html>
